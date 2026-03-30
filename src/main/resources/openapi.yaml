@@ -1,0 +1,703 @@
+openapi: 3.0.3
+info:
+  title: Library Management System API
+  description: |
+    Service layer specification for the Library Management System desktop application.
+    
+    This document describes the operations exposed by the service layer, organized by domain entity.
+    The application enforces role-based access control:
+    - **VISITOR** – read-only access to the book catalog (no authentication required)
+    - **LIBRARIAN** – can manage books, members, and loans (requires login)
+    - **ADMINISTRATOR** – full access including user management and deletion (requires login)
+    
+    All passwords are stored as BCrypt hashes (jBCrypt, work factor 12).
+  version: 1.0.0
+  contact:
+    name: SD Lab Project
+
+tags:
+  - name: Auth
+    description: Authentication operations
+  - name: Books
+    description: Library book catalog management
+  - name: Members
+    description: Library member management
+  - name: Loans
+    description: Book loan management
+  - name: Users
+    description: System user account management (Admin only)
+
+paths:
+
+  # ─────────────────────────────────────────────
+  # AUTH
+  # ─────────────────────────────────────────────
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Authenticate a user
+      description: |
+        Verifies the supplied credentials against the stored BCrypt hash.
+        On success, the authenticated User is stored in the SessionContext singleton.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Invalid username or password
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Log out the current user
+      description: Clears the SessionContext. The login screen is shown again.
+      responses:
+        '200':
+          description: Logged out successfully
+
+  # ─────────────────────────────────────────────
+  # BOOKS
+  # ─────────────────────────────────────────────
+  /books:
+    get:
+      tags: [Books]
+      summary: List / search / sort books
+      description: |
+        Returns books filtered by keyword (matches title or author) and sorted by the specified column.
+        Accessible to all roles including unauthenticated Visitors.
+      parameters:
+        - name: keyword
+          in: query
+          description: Search keyword (empty = all books)
+          schema:
+            type: string
+            example: tolkien
+        - name: sortBy
+          in: query
+          description: Column to sort by
+          schema:
+            type: string
+            enum: [title, author, published_date, genre]
+            default: title
+        - name: ascending
+          in: query
+          description: Sort direction
+          schema:
+            type: boolean
+            default: true
+      responses:
+        '200':
+          description: List of books
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Book'
+
+    post:
+      tags: [Books]
+      summary: Add a new book
+      description: Creates a new book record. Title and author are required. Requires LIBRARIAN or ADMINISTRATOR role.
+      security:
+        - roleAuth: [LIBRARIAN, ADMINISTRATOR]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookRequest'
+      responses:
+        '201':
+          description: Book created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '400':
+          description: Validation error (e.g. empty title)
+        '403':
+          description: Insufficient permissions
+
+  /books/{id}:
+    get:
+      tags: [Books]
+      summary: Get a book by ID
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Book found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '404':
+          description: Book not found
+
+    put:
+      tags: [Books]
+      summary: Update a book
+      description: Requires LIBRARIAN or ADMINISTRATOR role.
+      security:
+        - roleAuth: [LIBRARIAN, ADMINISTRATOR]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookRequest'
+      responses:
+        '200':
+          description: Book updated
+        '400':
+          description: Validation error
+        '403':
+          description: Insufficient permissions
+
+    delete:
+      tags: [Books]
+      summary: Delete a book
+      description: Requires ADMINISTRATOR role.
+      security:
+        - roleAuth: [ADMINISTRATOR]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204':
+          description: Book deleted
+        '403':
+          description: Insufficient permissions
+
+  # ─────────────────────────────────────────────
+  # MEMBERS
+  # ─────────────────────────────────────────────
+  /members:
+    get:
+      tags: [Members]
+      summary: List / search members
+      description: Requires LIBRARIAN or ADMINISTRATOR role.
+      security:
+        - roleAuth: [LIBRARIAN, ADMINISTRATOR]
+      parameters:
+        - name: name
+          in: query
+          description: Name fragment to filter by (empty = all)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Member'
+        '403':
+          description: Insufficient permissions
+
+    post:
+      tags: [Members]
+      summary: Register a new member
+      description: Full name and email are required. Registration date defaults to today. Requires LIBRARIAN or ADMINISTRATOR role.
+      security:
+        - roleAuth: [LIBRARIAN, ADMINISTRATOR]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberRequest'
+      responses:
+        '201':
+          description: Member registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '400':
+          description: Validation error
+        '403':
+          description: Insufficient permissions
+
+  /members/{id}:
+    get:
+      tags: [Members]
+      summary: Get a member by ID
+      security:
+        - roleAuth: [LIBRARIAN, ADMINISTRATOR]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Member found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '404':
+          description: Member not found
+
+    put:
+      tags: [Members]
+      summary: Update a member
+      security:
+        - roleAuth: [LIBRARIAN, ADMINISTRATOR]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberRequest'
+      responses:
+        '200':
+          description: Member updated
+        '403':
+          description: Insufficient permissions
+
+    delete:
+      tags: [Members]
+      summary: Delete a member
+      description: Requires ADMINISTRATOR role.
+      security:
+        - roleAuth: [ADMINISTRATOR]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204':
+          description: Member deleted
+        '403':
+          description: Insufficient permissions
+
+  # ─────────────────────────────────────────────
+  # LOANS
+  # ─────────────────────────────────────────────
+  /loans:
+    get:
+      tags: [Loans]
+      summary: List loans
+      description: Returns all loans. Optionally filter by status.
+      security:
+        - roleAuth: [LIBRARIAN, ADMINISTRATOR]
+      parameters:
+        - name: status
+          in: query
+          description: Filter by loan status
+          schema:
+            type: string
+            enum: [ALL, ACTIVE, OVERDUE]
+            default: ALL
+      responses:
+        '200':
+          description: List of loans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Loan'
+        '403':
+          description: Insufficient permissions
+
+    post:
+      tags: [Loans]
+      summary: Issue a book loan
+      description: |
+        Creates a loan record for a member borrowing a book.
+        Fails if the book has no available copies or the due date is in the past.
+        Requires LIBRARIAN or ADMINISTRATOR role.
+      security:
+        - roleAuth: [LIBRARIAN, ADMINISTRATOR]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoanRequest'
+      responses:
+        '201':
+          description: Loan issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Loan'
+        '400':
+          description: No available copies or invalid due date
+        '403':
+          description: Insufficient permissions
+
+  /loans/{id}/return:
+    post:
+      tags: [Loans]
+      summary: Return a book
+      description: |
+        Marks the loan as RETURNED, records today as the return date,
+        and increments the book's available copies by 1.
+        Requires LIBRARIAN or ADMINISTRATOR role.
+      security:
+        - roleAuth: [LIBRARIAN, ADMINISTRATOR]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Book returned successfully
+        '400':
+          description: Loan already returned
+        '403':
+          description: Insufficient permissions
+
+  /loans/{id}:
+    delete:
+      tags: [Loans]
+      summary: Delete a loan record
+      description: Requires ADMINISTRATOR role.
+      security:
+        - roleAuth: [ADMINISTRATOR]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204':
+          description: Loan deleted
+        '403':
+          description: Insufficient permissions
+
+  # ─────────────────────────────────────────────
+  # USERS
+  # ─────────────────────────────────────────────
+  /users:
+    get:
+      tags: [Users]
+      summary: List all user accounts
+      description: Requires ADMINISTRATOR role.
+      security:
+        - roleAuth: [ADMINISTRATOR]
+      responses:
+        '200':
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '403':
+          description: Insufficient permissions
+
+    post:
+      tags: [Users]
+      summary: Create a new user account
+      description: Requires ADMINISTRATOR role. Username must be unique, password min 6 characters.
+      security:
+        - roleAuth: [ADMINISTRATOR]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+      responses:
+        '201':
+          description: User created
+        '400':
+          description: Validation error or duplicate username
+        '403':
+          description: Insufficient permissions
+
+  /users/{id}:
+    put:
+      tags: [Users]
+      summary: Update a user account
+      description: Requires ADMINISTRATOR role.
+      security:
+        - roleAuth: [ADMINISTRATOR]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+      responses:
+        '200':
+          description: User updated
+        '403':
+          description: Insufficient permissions
+
+    delete:
+      tags: [Users]
+      summary: Delete a user account
+      description: Requires ADMINISTRATOR role.
+      security:
+        - roleAuth: [ADMINISTRATOR]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204':
+          description: User deleted
+        '403':
+          description: Insufficient permissions
+
+  /users/{id}/password:
+    put:
+      tags: [Users]
+      summary: Change a user's password
+      description: Hashes the new password with BCrypt and updates the stored hash. Requires ADMINISTRATOR role.
+      security:
+        - roleAuth: [ADMINISTRATOR]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeRequest'
+      responses:
+        '200':
+          description: Password updated
+        '400':
+          description: Password too short (min 6 characters)
+        '403':
+          description: Insufficient permissions
+
+# ─────────────────────────────────────────────
+# COMPONENTS
+# ─────────────────────────────────────────────
+components:
+
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      description: Numeric entity ID
+      schema:
+        type: integer
+        format: int32
+        example: 1
+
+  securitySchemes:
+    roleAuth:
+      type: apiKey
+      in: header
+      name: X-User-Role
+      description: |
+        Role-based access is enforced internally via SessionContext.
+        In a future REST version, the role would be carried in a JWT or session token.
+
+  schemas:
+
+    Book:
+      type: object
+      description: A book in the library catalog
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: The Hobbit
+        author:
+          type: string
+          example: J. R. R. Tolkien
+        isbn:
+          type: string
+          example: "9780261102217"
+        genre:
+          type: string
+          example: Fantasy
+        publishedDate:
+          type: string
+          format: date
+          example: "1937-09-21"
+        availableCopies:
+          type: integer
+          example: 3
+        totalCopies:
+          type: integer
+          example: 5
+
+    BookRequest:
+      type: object
+      required: [title, author, totalCopies]
+      properties:
+        title:
+          type: string
+          example: The Hobbit
+        author:
+          type: string
+          example: J. R. R. Tolkien
+        isbn:
+          type: string
+          example: "9780261102217"
+        genre:
+          type: string
+          example: Fantasy
+        publishedDate:
+          type: string
+          format: date
+          example: "1937-09-21"
+        totalCopies:
+          type: integer
+          minimum: 0
+          example: 5
+
+    Member:
+      type: object
+      description: A registered library member
+      properties:
+        id:
+          type: integer
+          example: 1
+        fullName:
+          type: string
+          example: Andrei Popescu
+        email:
+          type: string
+          format: email
+          example: andrei.popescu91@example.com
+        phone:
+          type: string
+          example: "+40 721 345 678"
+        registrationDate:
+          type: string
+          format: date
+          example: "2026-03-30"
+
+    MemberRequest:
+      type: object
+      required: [fullName, email]
+      properties:
+        fullName:
+          type: string
+          example: Andrei Popescu
+        email:
+          type: string
+          format: email
+          example: andrei.popescu91@example.com
+        phone:
+          type: string
+          example: "+40 721 345 678"
+
+    Loan:
+      type: object
+      description: A book loan record
+      properties:
+        id:
+          type: integer
+          example: 1
+        bookId:
+          type: integer
+          example: 3
+        memberId:
+          type: integer
+          example: 5
+        bookTitle:
+          type: string
+          example: The Hobbit
+          readOnly: true
+        memberName:
+          type: string
+          example: Andrei Popescu
+          readOnly: true
+        loanDate:
+          type: string
+          format: date
+          example: "2026-03-30"
+        dueDate:
+          type: string
+          format: date
+          example: "2026-04-13"
+        returnDate:
+          type: string
+          format: date
+          nullable: true
+          example: "2026-04-10"
+        status:
+          type: string
+          enum: [ACTIVE, RETURNED, OVERDUE]
+          example: ACTIVE
+
+    LoanRequest:
+      type: object
+      required: [bookId, memberId, dueDate]
+      properties:
+        bookId:
+          type: integer
+          example: 3
+        memberId:
+          type: integer
+          example: 5
+        dueDate:
+          type: string
+          format: date
+          example: "2026-04-13"
+
+    User:
+      type: object
+      description: A system user account
+      properties:
+        id:
+          type: integer
+          example: 1
+        username:
+          type: string
+          example: admin
+        role:
+          type: string
+          enum: [VISITOR, LIBRARIAN, ADMINISTRATOR]
+          example: ADMINISTRATOR
+
+    UserRequest:
+      type: object
+      required: [username, password, role]
+      properties:
+        username:
+          type: string
+          example: librarian1
+        password:
+          type: string
+          format: password
+          minLength: 6
+          example: secret123
+        role:
+          type: string
+          enum: [VISITOR, LIBRARIAN, ADMINISTRATOR]
+          example: LIBRARIAN
+
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          example: admin
+        password:
+          type: string
+          format: password
+          example: admin123
+
+    PasswordChangeRequest:
+      type: object
+      required: [newPassword]
+      properties:
+        newPassword:
+          type: string
+          format: password
+          minLength: 6
+          example: newSecret456
