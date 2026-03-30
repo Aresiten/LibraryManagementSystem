@@ -131,34 +131,7 @@ This document is structured as follows:
 
 #### Use Case Diagram
 
-```
-                        +---------------------------+
-                        |   Library Management      |
-                        |         System            |
-                        |                           |
-  [Visitor] ----------->| UC-01 Browse Books        |
-                        |                           |
-  [Librarian] --------->| UC-02 Login               |
-                        | UC-01 Browse Books        |
-                        | UC-03 Add Book            |
-                        | UC-04 Edit Book           |
-                        | UC-06 Manage Members      |
-                        | UC-07 Issue Loan          |
-                        | UC-08 Return Book         |
-                        | UC-10 Logout              |
-                        |                           |
-  [Administrator] ----->| UC-02 Login               |
-    (extends            | UC-01 Browse Books        |
-     Librarian)         | UC-03 Add Book            |
-                        | UC-04 Edit Book           |
-                        | UC-05 Delete Book         |
-                        | UC-06 Manage Members      |
-                        | UC-07 Issue Loan          |
-                        | UC-08 Return Book         |
-                        | UC-09 Manage Users        |
-                        | UC-10 Logout              |
-                        +---------------------------+
-```
+![Use Case Diagram](assets/use_case.png)
 
 ---
 
@@ -215,46 +188,7 @@ The application follows a **three-tier layered MVC architecture**:
 
 ### 3.2 Entity-Relationship Diagram
 
-```
-┌──────────────┐         ┌──────────────┐
-│    users     │         │    books     │
-│────────────  │         │──────────── │
-│ id (PK)      │         │ id (PK)      │
-│ username     │         │ title        │
-│ password_hash│         │ author       │
-│ role (ENUM)  │         │ isbn         │
-└──────────────┘         │ genre        │
-                         │ published_   │
-                         │   date       │
-                         │ available_   │
-                         │   copies     │
-                         │ total_copies │
-                         └──────┬───────┘
-                                │ 1
-                                │
-                         ┌──────▼───────┐
-                         │    loans     │
-                         │──────────── │
-                         │ id (PK)      │
-                         │ book_id (FK) │──────> books(id)
-                         │ member_id(FK)│──────> members(id)
-                         │ loan_date    │
-                         │ due_date     │
-                         │ return_date  │
-                         │ status(ENUM) │
-                         └──────────────┘
-                                │
-                         ┌──────▼───────┐
-                         │   members    │
-                         │──────────── │
-                         │ id (PK)      │
-                         │ full_name    │
-                         │ email        │
-                         │ phone        │
-                         │ registration_│
-                         │   date       │
-                         └──────────────┘
-```
+![Database ER Diagram](assets/DB_Diagram.png)
 
 **Table descriptions:**
 
@@ -321,6 +255,16 @@ The Model layer contains three sub-layers:
 ---
 
 ### 3.6 Class Diagrams
+
+#### Overview
+
+**Small UML Diagram:**
+
+![Small UML Diagram](assets/UML_Small.png)
+
+**Full UML Diagram:**
+
+![Big UML Diagram](assets/UML_Big.png)
 
 #### Core Model
 
@@ -401,44 +345,11 @@ BookService      ◄──── BookServiceImpl   ◄──── BookControlle
 
 #### Login Flow
 
-```
-User        LoginView       LoginController     UserService         UserRepository      SessionContext
- │               │                │                  │                    │                  │
- │─ enters ─────►│                │                  │                    │                  │
- │  credentials  │                │                  │                    │                  │
- │               │─ handleLogin() ►│                  │                    │                  │
- │               │                │─ login(u, p) ────►│                    │                  │
- │               │                │                  │─ findByUsername() ─►│                  │
- │               │                │                  │◄── Optional<User> ──│                  │
- │               │                │                  │─ verifyPassword()   │                  │
- │               │                │◄── Optional<User> │                    │                  │
- │               │                │─────────────────────────────────────────────────────────►│
- │               │                │                  setCurrentUser(user)                     │
- │               │                │─ openMainView() ►│                    │                  │
- │               │◄───────────────│                  │                    │                  │
- │               │  MainView.refresh()                │                    │                  │
- │◄──────────────│  (tabs built by role)              │                    │                  │
-```
+![Login Sequence Diagram](assets/seq_login.png)
 
 #### Issue Loan Flow
 
-```
-Librarian  LoanListView   LoanController    LoanService       BookRepository    LoanRepository
-    │            │               │               │                  │                 │
-    │─ clicks ──►│               │               │                  │                 │
-    │  Issue Loan│               │               │                  │                 │
-    │            │─ issueLoan() ─►│               │                  │                 │
-    │            │               │─ requireRole()│                  │                 │
-    │            │               │─ issueLoan() ─►│                  │                 │
-    │            │               │               │─ findById(bookId)►│                 │
-    │            │               │               │◄─── Book ─────────│                 │
-    │            │               │               │  check copies > 0 │                 │
-    │            │               │               │─ save(loan) ──────────────────────►│
-    │            │               │               │─ book.availableCopies--             │
-    │            │               │               │─ update(book) ────►│                 │
-    │            │◄──────────────│               │                  │                 │
-    │  loadLoans() (refresh table)               │                  │                 │
-```
+![Issue Loan Sequence Diagram](assets/seq_issue_loan.png)
 
 ---
 

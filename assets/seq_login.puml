@@ -1,0 +1,69 @@
+@startuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 120
+skinparam sequence {
+    ArrowColor #333333
+    ActorBorderColor #333333
+    LifeLineBorderColor #333333
+    ParticipantBorderColor #333333
+    ParticipantBackgroundColor #F0F4FF
+    ActorBackgroundColor #F0F4FF
+    BoxBackgroundColor #FAFAFA
+}
+
+title Login Flow
+
+actor "User" as User
+participant "LoginView" as LV
+participant "LoginController" as LC
+participant "UserService\n(UserServiceImpl)" as US
+participant "UserRepository\n(UserRepositoryImpl)" as UR
+participant "PasswordUtil" as PU
+participant "SessionContext" as SC
+participant "MainView" as MV
+
+User -> LV : enters username & password\nclicks Login
+activate LV
+LV -> LC : handleLogin(username, password)
+activate LC
+LC -> US : login(username, password)
+activate US
+US -> UR : findByUsername(username)
+activate UR
+UR --> US : Optional<User>
+deactivate UR
+
+alt User not found
+    US --> LC : Optional.empty()
+    LC --> LV : false
+    LV --> User : statusLabel = "Invalid credentials."
+else User found
+    US -> PU : verifyPassword(plainPassword, passwordHash)
+    activate PU
+    PU --> US : boolean
+    deactivate PU
+
+    alt Password mismatch
+        US --> LC : Optional.empty()
+        LC --> LV : false
+        LV --> User : statusLabel = "Invalid credentials."
+    else Password correct
+        US --> LC : Optional<User> (present)
+        deactivate US
+        LC -> SC : setCurrentUser(user)
+        activate SC
+        SC --> LC
+        deactivate SC
+        LC --> LV : true
+        deactivate LC
+        LV -> MV : new MainView(controllers, user).setVisible(true)
+        activate MV
+        MV --> User : Main window opens\n(tabs built by role)
+        deactivate MV
+        LV -> LV : dispose()
+        deactivate LV
+    end
+end
+
+@enduml

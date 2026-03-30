@@ -1,0 +1,78 @@
+@startuml
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 120
+skinparam sequence {
+    ArrowColor #333333
+    ActorBorderColor #333333
+    LifeLineBorderColor #333333
+    ParticipantBorderColor #333333
+    ParticipantBackgroundColor #F0F4FF
+    ActorBackgroundColor #F0F4FF
+    BoxBackgroundColor #FAFAFA
+}
+
+title Issue Loan Flow
+
+actor "Librarian" as LIB
+participant "LoanListView" as LLV
+participant "LoanController" as LC
+participant "SessionContext" as SC
+participant "LoanService\n(LoanServiceImpl)" as LS
+participant "BookRepository\n(BookRepositoryImpl)" as BR
+participant "LoanRepository\n(LoanRepositoryImpl)" as LR
+
+LIB -> LLV : clicks "Issue Loan"\nenters bookId, memberId, dueDate
+activate LLV
+LLV -> LC : issueLoan(bookId, memberId, dueDate)
+activate LC
+
+LC -> SC : getCurrentUser().getRole()
+activate SC
+SC --> LC : Role
+deactivate SC
+
+alt Role is VISITOR or not logged in
+    LC --> LLV : throws SecurityException\n"Access denied"
+    LLV --> LIB : Error dialog shown
+else Role is LIBRARIAN or ADMINISTRATOR
+    LC -> LS : issueLoan(bookId, memberId, dueDate)
+    activate LS
+    LS -> BR : findById(bookId)
+    activate BR
+    BR --> LS : Book
+    deactivate BR
+
+    alt Book not found
+        LS --> LC : throws IllegalArgumentException\n"Book not found."
+        LC --> LLV : exception propagates
+        LLV --> LIB : Error dialog shown
+    else availableCopies <= 0
+        LS --> LC : throws IllegalStateException\n"No available copies."
+        LC --> LLV : exception propagates
+        LLV --> LIB : Error dialog shown
+    else dueDate is null or in the past
+        LS --> LC : throws IllegalArgumentException\n"Due date must be in the future."
+        LC --> LLV : exception propagates
+        LLV --> LIB : Error dialog shown
+    else All validations pass
+        LS -> LR : save(new Loan)
+        activate LR
+        LR --> LS : (persisted)
+        deactivate LR
+        LS -> LS : book.availableCopies--
+        LS -> BR : update(book)
+        activate BR
+        BR --> LS : (updated)
+        deactivate BR
+        LS --> LC
+        deactivate LS
+        LC --> LLV
+        deactivate LC
+        LLV -> LLV : loadLoans() — refresh table
+        LLV --> LIB : Table updated with new loan
+        deactivate LLV
+    end
+end
+
+@enduml

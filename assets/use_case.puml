@@ -1,0 +1,47 @@
+@startuml
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+skinparam usecaseBorderColor #333333
+skinparam usecaseBackgroundColor #F0F4FF
+skinparam actorBorderColor #333333
+skinparam actorBackgroundColor #F0F4FF
+skinparam arrowColor #333333
+skinparam linetype ortho
+
+left to right direction
+
+actor "Visitor" as Visitor
+actor "Librarian" as Librarian
+actor "Administrator" as Administrator
+
+Administrator -|> Librarian : extends
+
+rectangle "Library Management System" {
+
+    usecase "UC-01\nBrowse Book Catalog" as UC01
+    usecase "UC-02\nLogin" as UC02
+    usecase "UC-03\nAdd Book" as UC03
+    usecase "UC-04\nEdit Book" as UC04
+    usecase "UC-05\nDelete Book" as UC05
+    usecase "UC-06\nManage Members" as UC06
+    usecase "UC-07\nIssue Loan" as UC07
+    usecase "UC-08\nReturn Book" as UC08
+    usecase "UC-09\nManage Users" as UC09
+    usecase "UC-10\nLogout" as UC10
+}
+
+Visitor --> UC01
+
+Librarian --> UC01
+Librarian --> UC02
+Librarian --> UC03
+Librarian --> UC04
+Librarian --> UC06
+Librarian --> UC07
+Librarian --> UC08
+Librarian --> UC10
+
+Administrator --> UC05
+Administrator --> UC09
+
+@enduml
