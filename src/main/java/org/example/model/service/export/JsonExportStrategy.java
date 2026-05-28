@@ -1,18 +1,19 @@
 package org.example.model.service.export;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+
 import java.util.List;
 
-/**
- * JSON export strategy implementation.
- * Exports entities as a JSON array.
- */
 public class JsonExportStrategy<T> implements ExportStrategy<T> {
 
     private final ObjectMapper objectMapper;
 
     public JsonExportStrategy() {
         this.objectMapper = new ObjectMapper();
+        this.objectMapper.registerModule(new JavaTimeModule());
+        this.objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
     }
 
     @Override
@@ -21,8 +22,7 @@ public class JsonExportStrategy<T> implements ExportStrategy<T> {
             return objectMapper.writerWithDefaultPrettyPrinter()
                     .writeValueAsString(entities);
         } catch (Exception e) {
-            System.err.println("[ERROR] Failed to export as JSON: " + e.getMessage());
-            return "[]";
+            throw new RuntimeException("Failed to export as JSON", e);
         }
     }
 

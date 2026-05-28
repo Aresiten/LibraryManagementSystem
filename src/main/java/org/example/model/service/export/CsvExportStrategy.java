@@ -1,53 +1,39 @@
 package org.example.model.service.export;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.commons.csv.CSVFormat;
-import org.apache.commons.csv.CSVPrinter;
-import java.io.StringWriter;
-import java.util.List;
-import java.util.Map;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.dataformat.csv.CsvMapper;
+import com.fasterxml.jackson.dataformat.csv.CsvSchema;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
-/**
- * CSV export strategy implementation.
- * Exports entities as comma-separated values with headers.
- */
+import java.util.List;
+
 public class CsvExportStrategy<T> implements ExportStrategy<T> {
 
-    private final ObjectMapper objectMapper;
+    private final CsvMapper csvMapper;
 
     public CsvExportStrategy() {
-        this.objectMapper = new ObjectMapper();
+        this.csvMapper = new CsvMapper();
+        this.csvMapper.registerModule(new JavaTimeModule());
+        this.csvMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
     }
 
     @Override
     public String export(List<T> entities) {
-        if (entities == null || entities.isEmpty()) {
-            return "";
-        }
-
         try {
-            StringWriter sw = new StringWriter();
-
-            // Get first entity to determine headers
-            T firstEntity = entities.get(0);
-            Map<String, Object> firstMap = objectMapper.convertValue(firstEntity, Map.class);
-
-            // Create CSV printer with headers
-            CSVPrinter printer = new CSVPrinter(sw, CSVFormat.DEFAULT
-                    .withHeader(firstMap.keySet().toArray(new String[0])));
-
-            // Write all entities as rows
-            for (T entity : entities) {
-                Map<String, Object> map = objectMapper.convertValue(entity, Map.class);
-                printer.printRecord(map.values());
+            if (entities == null || entities.isEmpty()) {
+                return "";
             }
 
-            printer.flush();
-            return sw.toString();
+            CsvSchema schema = csvMapper
+                    .schemaFor(entities.get(0).getClass())
+                    .withHeader();
+
+            return csvMapper
+                    .writer(schema)
+                    .writeValueAsString(entities);
 
         } catch (Exception e) {
-            System.err.println("[ERROR] Failed to export as CSV: " + e.getMessage());
-            return "";
+            throw new RuntimeException("Failed to export as CSV", e);
         }
     }
 

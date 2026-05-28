@@ -1,40 +1,32 @@
 package org.example.model.service.export;
 
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+
 import java.util.List;
 
-/**
- * XML export strategy implementation.
- * Exports entities as an XML document.
- */
 public class XmlExportStrategy<T> implements ExportStrategy<T> {
 
     private final XmlMapper xmlMapper;
 
     public XmlExportStrategy() {
         this.xmlMapper = new XmlMapper();
+        this.xmlMapper.registerModule(new JavaTimeModule());
+        this.xmlMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        this.xmlMapper.enable(SerializationFeature.INDENT_OUTPUT);
     }
 
     @Override
     public String export(List<T> entities) {
         try {
-            // Wrap in a root element for valid XML
-            return "<items>" +
-                    entities.stream()
-                    .map(this::toXml)
-                    .reduce("", String::concat) +
-                    "</items>";
+            return xmlMapper
+                    .writer()
+                    .withRootName("items")
+                    .withDefaultPrettyPrinter()
+                    .writeValueAsString(entities);
         } catch (Exception e) {
-            System.err.println("[ERROR] Failed to export as XML: " + e.getMessage());
-            return "<items></items>";
-        }
-    }
-
-    private String toXml(T entity) {
-        try {
-            return xmlMapper.writeValueAsString(entity);
-        } catch (Exception e) {
-            return "";
+            throw new RuntimeException("Failed to export as XML", e);
         }
     }
 

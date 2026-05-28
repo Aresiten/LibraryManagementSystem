@@ -91,6 +91,27 @@ public class BookListView extends JPanel {
         refreshBtn.addActionListener(e -> loadBooks());
         btnPanel.add(refreshBtn);
 
+        JButton exportBtn = new JButton("Export");
+        JPopupMenu exportMenu = new JPopupMenu();
+
+        JMenuItem jsonItem = new JMenuItem("Export as JSON");
+        jsonItem.addActionListener(e -> exportBooks("json"));
+        exportMenu.add(jsonItem);
+
+        JMenuItem xmlItem = new JMenuItem("Export as XML");
+        xmlItem.addActionListener(e -> exportBooks("xml"));
+        exportMenu.add(xmlItem);
+
+        JMenuItem csvItem = new JMenuItem("Export as CSV");
+        csvItem.addActionListener(e -> exportBooks("csv"));
+        exportMenu.add(csvItem);
+
+        exportBtn.addActionListener(e ->
+                exportMenu.show(exportBtn, 0, exportBtn.getHeight())
+        );
+
+        btnPanel.add(exportBtn);
+
         add(btnPanel, BorderLayout.SOUTH);
     }
 
@@ -149,6 +170,40 @@ public class BookListView extends JPanel {
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
+        }
+    }
+
+    private void exportBooks(String format) {
+        try {
+            String keyword = searchField.getText().trim();
+            String sortCol = SORT_OPTIONS[sortCombo.getSelectedIndex()];
+            boolean asc = ascendingCheck.isSelected();
+
+            String path;
+
+            switch (format) {
+                case "json":
+                    path = bookController.exportBooksAsJson(keyword, sortCol, asc);
+                    break;
+                case "xml":
+                    path = bookController.exportBooksAsXml(keyword, sortCol, asc);
+                    break;
+                case "csv":
+                    path = bookController.exportBooksAsCsv(keyword, sortCol, asc);
+                    break;
+                default:
+                    throw new IllegalArgumentException("Unknown export format: " + format);
+            }
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Books exported successfully:\n" + path,
+                    "Export Complete",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Export Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 }

@@ -24,7 +24,7 @@ import java.util.List;
  */
 public class ExportService {
 
-    private static final String EXPORT_DIRECTORY = System.getProperty("java.io.tmpdir") + "/library_exports";
+    private static final String EXPORT_DIRECTORY  =  System.getProperty("user.dir") + "/assets";
     private static final DateTimeFormatter TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
 
     /**
@@ -49,6 +49,9 @@ public class ExportService {
 
             // Export data
             String exportedData = strategy.export(entities);
+
+            System.out.println("[DEBUG] Books to export: " + entities.size());
+            System.out.println("[DEBUG] Exported data length: " + exportedData.length());
 
             // Write to file
             try (FileWriter writer = new FileWriter(exportFile)) {
