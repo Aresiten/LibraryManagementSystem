@@ -11,14 +11,7 @@ package org.example.model.event;
  */
 public interface EventPublisher {
 
-    /**
-     * Publishes a domain event to RabbitMQ for all interested listeners.
-     * @param event the domain event to publish
-     */
-    void publish(DomainEvent event);
+    void publish(Object event);
 
-    /**
-     * Closes any resources held by the publisher (connections, channels, etc.)
-     */
     void close();
 }
