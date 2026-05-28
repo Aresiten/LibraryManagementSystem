@@ -41,7 +41,11 @@ public class SwaggerUiServer {
                     }
                     res.setContentType("application/yaml");
                     res.setCharacterEncoding("UTF-8");
-                    res.getOutputStream().write(is.readAllBytes());
+                    byte[] buffer = new byte[8192];
+                    int bytesRead;
+                    while ((bytesRead = is.read(buffer)) != -1) {
+                        res.getOutputStream().write(buffer, 0, bytesRead);
+                    }
                 }
             }
         }), "/openapi.yaml");
@@ -79,34 +83,32 @@ public class SwaggerUiServer {
     public static int getPort() { return PORT; }
 
     private static String buildSwaggerHtml() {
-        return """
-            <!DOCTYPE html>
-            <html lang="en">
-            <head>
-              <meta charset="UTF-8">
-              <meta name="viewport" content="width=device-width, initial-scale=1">
-              <title>Library API – Swagger UI</title>
-              <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
-            </head>
-            <body>
-              <div id="swagger-ui"></div>
-              <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
-              <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-standalone-preset.js"></script>
-              <script>
-                window.onload = () => {
-                  SwaggerUIBundle({
-                    url: "/openapi.yaml",
-                    dom_id: '#swagger-ui',
-                    presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
-                    layout: "StandaloneLayout",
-                    deepLinking: true,
-                    defaultModelsExpandDepth: 2,
-                    defaultModelExpandDepth: 2
-                  });
-                };
-              </script>
-            </body>
-            </html>
-            """;
+        return "<!DOCTYPE html>\n" +
+            "<html lang=\"en\">\n" +
+            "<head>\n" +
+            "  <meta charset=\"UTF-8\">\n" +
+            "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" +
+            "  <title>Library API – Swagger UI</title>\n" +
+            "  <link rel=\"stylesheet\" href=\"https://unpkg.com/swagger-ui-dist@5/swagger-ui.css\">\n" +
+            "</head>\n" +
+            "<body>\n" +
+            "  <div id=\"swagger-ui\"></div>\n" +
+            "  <script src=\"https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js\"></script>\n" +
+            "  <script src=\"https://unpkg.com/swagger-ui-dist@5/swagger-ui-standalone-preset.js\"></script>\n" +
+            "  <script>\n" +
+            "    window.onload = () => {\n" +
+            "      SwaggerUIBundle({\n" +
+            "        url: \"/openapi.yaml\",\n" +
+            "        dom_id: '#swagger-ui',\n" +
+            "        presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],\n" +
+            "        layout: \"StandaloneLayout\",\n" +
+            "        deepLinking: true,\n" +
+            "        defaultModelsExpandDepth: 2,\n" +
+            "        defaultModelExpandDepth: 2\n" +
+            "      });\n" +
+            "    };\n" +
+            "  </script>\n" +
+            "</body>\n" +
+            "</html>";
     }
 }

@@ -15,51 +15,51 @@ public class SchemaInitializer {
             Connection conn = DatabaseConnection.getInstance().getConnection();
             try (Statement st = conn.createStatement()) {
 
-                st.executeUpdate("""
-                    CREATE TABLE IF NOT EXISTS users (
-                        id            INT AUTO_INCREMENT PRIMARY KEY,
-                        username      VARCHAR(100) NOT NULL UNIQUE,
-                        password_hash VARCHAR(255) NOT NULL,
-                        role          ENUM('VISITOR','LIBRARIAN','ADMINISTRATOR') NOT NULL
-                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-                """);
+                st.executeUpdate(
+                    "CREATE TABLE IF NOT EXISTS users (" +
+                    "  id            INT AUTO_INCREMENT PRIMARY KEY," +
+                    "  username      VARCHAR(100) NOT NULL UNIQUE," +
+                    "  password_hash VARCHAR(255) NOT NULL," +
+                    "  role          ENUM('VISITOR','LIBRARIAN','ADMINISTRATOR') NOT NULL" +
+                    ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
+                );
 
-                st.executeUpdate("""
-                    CREATE TABLE IF NOT EXISTS books (
-                        id               INT AUTO_INCREMENT PRIMARY KEY,
-                        title            VARCHAR(255) NOT NULL,
-                        author           VARCHAR(255) NOT NULL,
-                        isbn             VARCHAR(50),
-                        genre            VARCHAR(100),
-                        published_date   DATE,
-                        available_copies INT NOT NULL DEFAULT 0,
-                        total_copies     INT NOT NULL DEFAULT 0
-                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-                """);
+                st.executeUpdate(
+                    "CREATE TABLE IF NOT EXISTS books (" +
+                    "  id               INT AUTO_INCREMENT PRIMARY KEY," +
+                    "  title            VARCHAR(255) NOT NULL," +
+                    "  author           VARCHAR(255) NOT NULL," +
+                    "  isbn             VARCHAR(50)," +
+                    "  genre            VARCHAR(100)," +
+                    "  published_date   DATE," +
+                    "  available_copies INT NOT NULL DEFAULT 0," +
+                    "  total_copies     INT NOT NULL DEFAULT 0" +
+                    ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
+                );
 
-                st.executeUpdate("""
-                    CREATE TABLE IF NOT EXISTS members (
-                        id                INT AUTO_INCREMENT PRIMARY KEY,
-                        full_name         VARCHAR(255) NOT NULL,
-                        email             VARCHAR(255),
-                        phone             VARCHAR(50),
-                        registration_date DATE NOT NULL
-                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-                """);
+                st.executeUpdate(
+                    "CREATE TABLE IF NOT EXISTS members (" +
+                    "  id                INT AUTO_INCREMENT PRIMARY KEY," +
+                    "  full_name         VARCHAR(255) NOT NULL," +
+                    "  email             VARCHAR(255)," +
+                    "  phone             VARCHAR(50)," +
+                    "  registration_date DATE NOT NULL" +
+                    ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
+                );
 
-                st.executeUpdate("""
-                    CREATE TABLE IF NOT EXISTS loans (
-                        id          INT AUTO_INCREMENT PRIMARY KEY,
-                        book_id     INT NOT NULL,
-                        member_id   INT NOT NULL,
-                        loan_date   DATE NOT NULL,
-                        due_date    DATE NOT NULL,
-                        return_date DATE,
-                        status      ENUM('ACTIVE','RETURNED','OVERDUE') NOT NULL DEFAULT 'ACTIVE',
-                        CONSTRAINT fk_loan_book   FOREIGN KEY (book_id)   REFERENCES books(id)   ON DELETE RESTRICT,
-                        CONSTRAINT fk_loan_member FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE RESTRICT
-                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-                """);
+                st.executeUpdate(
+                    "CREATE TABLE IF NOT EXISTS loans (" +
+                    "  id          INT AUTO_INCREMENT PRIMARY KEY," +
+                    "  book_id     INT NOT NULL," +
+                    "  member_id   INT NOT NULL," +
+                    "  loan_date   DATE NOT NULL," +
+                    "  due_date    DATE NOT NULL," +
+                    "  return_date DATE," +
+                    "  status      ENUM('ACTIVE','RETURNED','OVERDUE') NOT NULL DEFAULT 'ACTIVE'," +
+                    "  CONSTRAINT fk_loan_book   FOREIGN KEY (book_id)   REFERENCES books(id)   ON DELETE RESTRICT," +
+                    "  CONSTRAINT fk_loan_member FOREIGN KEY (member_id) REFERENCES members(id) ON DELETE RESTRICT" +
+                    ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
+                );
 
                 seedDefaultAdmin(conn);
                 seedDefaultBooks(conn);

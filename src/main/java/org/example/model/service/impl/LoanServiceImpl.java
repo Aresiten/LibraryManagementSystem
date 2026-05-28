@@ -2,6 +2,7 @@ package org.example.model.service.impl;
 
 import org.example.model.entity.Book;
 import org.example.model.entity.Loan;
+import org.example.model.event.*;
 import org.example.model.repository.BookRepository;
 import org.example.model.repository.LoanRepository;
 import org.example.model.service.LoanService;
@@ -9,14 +10,27 @@ import org.example.model.service.LoanService;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Service implementation for loan management with event-driven capabilities.
+ *
+ * Design Pattern: Observer (Event-Driven Architecture)
+ * - Fires domain events when loans are issued or returned
+ * - Events are published to RabbitMQ for listeners (NotificationService, etc.)
+ *
+ * This refactoring supports Assignment 2 requirements:
+ * - Emits LoanIssuedEvent, LoanReturnedEvent
+ * - NotificationService listens to these events and sends email notifications
+ */
 public class LoanServiceImpl implements LoanService {
 
     private final LoanRepository loanRepository;
     private final BookRepository bookRepository;
+    private final EventPublisher eventPublisher;
 
-    public LoanServiceImpl(LoanRepository loanRepository, BookRepository bookRepository) {
+    public LoanServiceImpl(LoanRepository loanRepository, BookRepository bookRepository, EventPublisher eventPublisher) {
         this.loanRepository = loanRepository;
         this.bookRepository = bookRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -39,6 +53,13 @@ public class LoanServiceImpl implements LoanService {
 
         book.setAvailableCopies(book.getAvailableCopies() - 1);
         bookRepository.update(book);
+
+        // Publish event for subscribers (email notifications, etc.)
+        if (eventPublisher != null) {
+            loan.setBookTitle(book.getTitle()); // Populate convenience fields
+            DomainEvent event = new LoanIssuedEvent(loan);
+            eventPublisher.publish(event);
+        }
     }
 
     @Override
@@ -54,6 +75,13 @@ public class LoanServiceImpl implements LoanService {
             if (book != null) {
                 book.setAvailableCopies(book.getAvailableCopies() + 1);
                 bookRepository.update(book);
+
+                // Publish event for subscribers (email notifications, etc.)
+                if (eventPublisher != null) {
+                    loan.setBookTitle(book.getTitle()); // Populate convenience fields
+                    DomainEvent event = new LoanReturnedEvent(loan);
+                    eventPublisher.publish(event);
+                }
             }
         });
     }
