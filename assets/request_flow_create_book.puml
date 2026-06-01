@@ -1,0 +1,26 @@
+@startuml
+skinparam shadowing false
+autonumber
+actor User
+participant "Frontend UI\nlocalhost:3000" as UI
+participant "frontend-service" as FE
+participant "api-gateway" as GW
+participant "Eureka Registry" as EU
+participant "book-service" as BOOK
+database "mysql-book" as DB
+queue "RabbitMQ" as MQ
+User -> UI : Fill create book form
+UI -> FE : POST /api/books
+FE -> GW : POST /api/books
+GW -> EU : Resolve book-service
+EU --> GW : book-service location
+GW -> BOOK : Forward request
+BOOK -> BOOK : Validate request
+BOOK -> DB : INSERT book
+DB --> BOOK : Created row
+BOOK -> MQ : Publish BookCreated event
+BOOK --> GW : 201 Created + Book JSON
+GW --> FE : Response
+FE --> UI : Response
+UI --> User : Success message + refresh list
+@enduml

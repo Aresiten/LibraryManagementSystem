@@ -1,0 +1,15 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: frontend-service
+
+frontend:
+  api-gateway-url: ${FRONTEND_API_GATEWAY_URL:http://api-gateway:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

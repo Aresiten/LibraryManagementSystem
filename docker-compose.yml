@@ -1,0 +1,315 @@
+services:
+  mysql-book:
+    image: mysql:8.0
+    container_name: mysql-book-db
+    command: --default-authentication-plugin=mysql_native_password --innodb-buffer-pool-size=64M --performance-schema=OFF
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: library_book_db
+    ports:
+      - "3310:3306"
+    volumes:
+      - mysql-book-data:/var/lib/mysql
+      - ./docker/mysql-init/book:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    mem_limit: 256m
+
+  mysql-loan:
+    image: mysql:8.0
+    container_name: mysql-loan-db
+    command: --default-authentication-plugin=mysql_native_password --innodb-buffer-pool-size=64M --performance-schema=OFF
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: library_loan_db
+    ports:
+      - "3311:3306"
+    volumes:
+      - mysql-loan-data:/var/lib/mysql
+      - ./docker/mysql-init/loan:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    mem_limit: 256m
+
+  mysql-member:
+    image: mysql:8.0
+    container_name: mysql-member-db
+    command: --default-authentication-plugin=mysql_native_password --innodb-buffer-pool-size=64M --performance-schema=OFF
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: library_member_db
+    ports:
+      - "3312:3306"
+    volumes:
+      - mysql-member-data:/var/lib/mysql
+      - ./docker/mysql-init/member:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    mem_limit: 256m
+
+  mysql-user:
+    image: mysql:8.0
+    container_name: mysql-user-db
+    command: --default-authentication-plugin=mysql_native_password --innodb-buffer-pool-size=64M --performance-schema=OFF
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: library_user_db
+    ports:
+      - "3313:3306"
+    volumes:
+      - mysql-user-data:/var/lib/mysql
+      - ./docker/mysql-init/user:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    mem_limit: 256m
+
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: rabbitmq-broker
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5673:5672"
+      - "15673:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    mem_limit: 256m
+
+  service-registry:
+    build:
+      context: .
+      dockerfile: service-registry/Dockerfile
+    image: library/service-registry:latest
+    container_name: service-registry
+    ports:
+      - "8761:8761"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx192m"
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka/
+    mem_limit: 256m
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    image: library/api-gateway:latest
+    container_name: api-gateway-service
+    ports:
+      - "8080:8080"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx192m"
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka/
+    depends_on:
+      service-registry:
+        condition: service_started
+    mem_limit: 256m
+
+  book-service:
+    build:
+      context: .
+      dockerfile: book-service/Dockerfile
+    image: library/book-service:latest
+    container_name: book-service-app
+    ports:
+      - "8081:8081"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-book:3306/library_book_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka/
+    depends_on:
+      mysql-book:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      service-registry:
+        condition: service_started
+    mem_limit: 320m
+
+  loan-service:
+    build:
+      context: .
+      dockerfile: loan-service/Dockerfile
+    image: library/loan-service:latest
+    container_name: loan-service-app
+    ports:
+      - "8082:8082"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-loan:3306/library_loan_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka/
+      SERVICES_BOOK_URL: http://book-service:8081
+    depends_on:
+      mysql-loan:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      service-registry:
+        condition: service_started
+      book-service:
+        condition: service_started
+    mem_limit: 320m
+
+  member-service:
+    build:
+      context: .
+      dockerfile: member-service/Dockerfile
+    image: library/member-service:latest
+    container_name: member-service-app
+    ports:
+      - "8083:8083"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-member:3306/library_member_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka/
+    depends_on:
+      mysql-member:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      service-registry:
+        condition: service_started
+    mem_limit: 320m
+
+  user-service:
+    build:
+      context: .
+      dockerfile: user-service/Dockerfile
+    image: library/user-service:latest
+    container_name: user-service-app
+    ports:
+      - "8084:8084"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-user:3306/library_user_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka/
+    depends_on:
+      mysql-user:
+        condition: service_healthy
+      service-registry:
+        condition: service_started
+    mem_limit: 320m
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: notification-service/Dockerfile
+    image: library/notification-service:latest
+    container_name: notification-service-app
+    ports:
+      - "8085:8085"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx192m"
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka/
+      LIBRARY_NOTIFICATIONS_ENABLED: "false"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      service-registry:
+        condition: service_started
+    mem_limit: 256m
+
+  export-service:
+    build:
+      context: .
+      dockerfile: export-service/Dockerfile
+    image: library/export-service:latest
+    container_name: export-service-app
+    ports:
+      - "8086:8086"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx192m"
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://service-registry:8761/eureka/
+      SERVICES_BOOK_URL: http://book-service:8081
+      SERVICES_LOAN_URL: http://loan-service:8082
+      SERVICES_MEMBER_URL: http://member-service:8083
+    depends_on:
+      service-registry:
+        condition: service_started
+      book-service:
+        condition: service_started
+      loan-service:
+        condition: service_started
+      member-service:
+        condition: service_started
+    mem_limit: 256m
+
+  frontend-service:
+    build:
+      context: .
+      dockerfile: frontend-service/Dockerfile
+    image: library/frontend-service:latest
+    container_name: frontend-service-app
+    ports:
+      - "3000:8090"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx128m"
+      FRONTEND_API_GATEWAY_URL: http://api-gateway:8080
+    depends_on:
+      api-gateway:
+        condition: service_started
+      book-service:
+        condition: service_started
+      loan-service:
+        condition: service_started
+      member-service:
+        condition: service_started
+      user-service:
+        condition: service_started
+      notification-service:
+        condition: service_started
+      export-service:
+        condition: service_started
+    mem_limit: 192m
+
+volumes:
+  mysql-book-data:
+  mysql-loan-data:
+  mysql-member-data:
+  mysql-user-data:
+  rabbitmq-data:
+
+networks:
+  default:
+    name: library-microservices

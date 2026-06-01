@@ -1,0 +1,53 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: notification-service
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:rabbitmq}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:guest}
+    password: ${SPRING_RABBITMQ_PASSWORD:guest}
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+  cloud:
+    function:
+      definition: memberCreatedConsumer;loanIssuedConsumer;loanReturnedConsumer;bookEventsConsumer
+    stream:
+      bindings:
+        memberCreatedConsumer-in-0:
+          destination: library.member.events
+          group: notification-service
+          contentType: application/json
+        loanIssuedConsumer-in-0:
+          destination: library.loan.events
+          group: notification-service
+          contentType: application/json
+        loanReturnedConsumer-in-0:
+          destination: library.loan.events
+          group: notification-service
+          contentType: application/json
+        bookEventsConsumer-in-0:
+          destination: library.book.events
+          group: notification-service
+          contentType: application/json
+
+library:
+  notifications:
+    enabled: ${LIBRARY_NOTIFICATIONS_ENABLED:false}
+    from: no-reply@library.local
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://service-registry:8761/eureka/}

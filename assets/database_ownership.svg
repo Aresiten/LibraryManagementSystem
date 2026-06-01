@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1150" height="380" viewBox="0 0 1150 380">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f3b52" /></marker></defs>
+<rect x="0" y="0" width="100%" height="100%" fill="#ffffff"/>
+<text x="575.0" y="34" font-family="Arial" font-size="24" font-weight="700" text-anchor="middle" fill="#172033">Database Ownership per Microservice</text>
+<line x1="170" y1="165" x2="170" y2="250" stroke="#2f3b52" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="170.0" y="201.5" font-family="Arial" font-size="12" text-anchor="middle" fill="#44516a">owns</text>
+<line x1="440" y1="165" x2="440" y2="250" stroke="#2f3b52" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="440.0" y="201.5" font-family="Arial" font-size="12" text-anchor="middle" fill="#44516a">owns</text>
+<line x1="710" y1="165" x2="710" y2="250" stroke="#2f3b52" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="710.0" y="201.5" font-family="Arial" font-size="12" text-anchor="middle" fill="#44516a">owns</text>
+<line x1="980" y1="165" x2="980" y2="250" stroke="#2f3b52" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="980.0" y="201.5" font-family="Arial" font-size="12" text-anchor="middle" fill="#44516a">owns</text>
+<line x1="350" y1="132" x2="260" y2="132" stroke="#2f3b52" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="305.0" y="126.0" font-family="Arial" font-size="12" text-anchor="middle" fill="#44516a">REST</text>
+<line x1="530" y1="132" x2="620" y2="132" stroke="#2f3b52" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="575.0" y="126.0" font-family="Arial" font-size="12" text-anchor="middle" fill="#44516a">logical id</text>
+<rect x="80" y="100" width="180" height="65" rx="14" fill="#eaf3ff" stroke="#3a7bd5" stroke-width="2"/>
+<text x="170.0" y="132.5" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#172033">book-service</text>
+<rect x="80" y="250" width="180" height="65" rx="14" fill="#fff4d6" stroke="#c48a00" stroke-width="2"/>
+<text x="170.0" y="273.5" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#172033">library_book_db</text>
+<text x="170.0" y="293.5" font-family="Arial" font-size="14" font-weight="400" text-anchor="middle" fill="#172033">books</text>
+<rect x="350" y="100" width="180" height="65" rx="14" fill="#eaf3ff" stroke="#3a7bd5" stroke-width="2"/>
+<text x="440.0" y="132.5" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#172033">loan-service</text>
+<rect x="350" y="250" width="180" height="65" rx="14" fill="#fff4d6" stroke="#c48a00" stroke-width="2"/>
+<text x="440.0" y="273.5" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#172033">library_loan_db</text>
+<text x="440.0" y="293.5" font-family="Arial" font-size="14" font-weight="400" text-anchor="middle" fill="#172033">loans</text>
+<rect x="620" y="100" width="180" height="65" rx="14" fill="#eaf3ff" stroke="#3a7bd5" stroke-width="2"/>
+<text x="710.0" y="132.5" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#172033">member-service</text>
+<rect x="620" y="250" width="180" height="65" rx="14" fill="#fff4d6" stroke="#c48a00" stroke-width="2"/>
+<text x="710.0" y="273.5" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#172033">library_member_db</text>
+<text x="710.0" y="293.5" font-family="Arial" font-size="14" font-weight="400" text-anchor="middle" fill="#172033">members</text>
+<rect x="890" y="100" width="180" height="65" rx="14" fill="#eaf3ff" stroke="#3a7bd5" stroke-width="2"/>
+<text x="980.0" y="132.5" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#172033">user-service</text>
+<rect x="890" y="250" width="180" height="65" rx="14" fill="#fff4d6" stroke="#c48a00" stroke-width="2"/>
+<text x="980.0" y="273.5" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#172033">library_user_db</text>
+<text x="980.0" y="293.5" font-family="Arial" font-size="14" font-weight="400" text-anchor="middle" fill="#172033">users</text>
+</svg>

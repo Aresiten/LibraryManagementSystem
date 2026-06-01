@@ -1,0 +1,47 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam shadowing false
+node "Docker Compose Project" {
+  folder "Infrastructure" {
+    database "mysql-book-db" as MB
+    database "mysql-loan-db" as ML
+    database "mysql-member-db" as MM
+    database "mysql-user-db" as MU
+    queue "rabbitmq-broker" as RQ
+  }
+  folder "Spring Boot Services" {
+    component "service-registry" as SR
+    component "api-gateway" as AG
+    component "frontend-service" as FS
+    component "book-service" as BS
+    component "loan-service" as LS
+    component "member-service" as MS
+    component "user-service" as US
+    component "notification-service" as NS
+    component "export-service" as ES
+  }
+}
+FS --> AG
+AG --> BS
+AG --> LS
+AG --> MS
+AG --> US
+AG --> NS
+AG --> ES
+BS --> MB
+LS --> ML
+MS --> MM
+US --> MU
+NS --> RQ
+BS --> RQ
+LS --> RQ
+MS --> RQ
+AG ..> SR
+BS ..> SR
+LS ..> SR
+MS ..> SR
+US ..> SR
+NS ..> SR
+ES ..> SR
+FS ..> SR
+@enduml

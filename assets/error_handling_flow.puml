@@ -1,0 +1,28 @@
+@startuml
+skinparam shadowing false
+autonumber
+actor User
+participant "Frontend UI" as UI
+participant "frontend-service" as FE
+participant "api-gateway" as GW
+participant "Backend service" as SVC
+participant "GlobalExceptionHandler" as Handler
+User -> UI : Submit invalid request
+UI -> FE : HTTP request
+FE -> GW : Proxy request
+GW -> SVC : Route request
+SVC -> SVC : Validation/business logic fails
+SVC -> Handler : Exception captured
+Handler --> SVC : Structured error object
+SVC --> GW : 4xx/5xx JSON error
+GW --> FE : Same error format
+FE --> UI : Response captured
+UI --> User : Clear translated error message
+note right of Handler
+{
+  "message": "Book not found",
+  "errorCode": "NOT_FOUND",
+  "timestamp": "2026-06-01T..."
+}
+end note
+@enduml

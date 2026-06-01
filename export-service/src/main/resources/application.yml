@@ -1,0 +1,19 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: export-service
+
+services:
+  book:
+    url: ${SERVICES_BOOK_URL:http://book-service:8081}
+  loan:
+    url: ${SERVICES_LOAN_URL:http://loan-service:8082}
+  member:
+    url: ${SERVICES_MEMBER_URL:http://member-service:8083}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://service-registry:8761/eureka/}

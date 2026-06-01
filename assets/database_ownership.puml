@@ -1,0 +1,23 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam shadowing false
+component "book-service" as Book
+component "loan-service" as Loan
+component "member-service" as Member
+component "user-service" as User
+database "library_book_db\nbooks" as BookDB
+database "library_loan_db\nloans" as LoanDB
+database "library_member_db\nmembers" as MemberDB
+database "library_user_db\nusers" as UserDB
+Book --> BookDB : owns schema
+Loan --> LoanDB : owns schema
+Member --> MemberDB : owns schema
+User --> UserDB : owns schema
+Loan ..> Book : REST call\nupdate copies
+Loan ..> Member : stores member_id\nlogical reference
+note bottom of LoanDB
+No cross-database foreign keys.
+Each service owns its own database.
+Consistency is handled at service level.
+end note
+@enduml

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Library Management Frontend</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<div style="position:fixed;top:12px;right:12px;z-index:99999;background:white;border:1px solid #ccc;padding:8px;border-radius:8px;">
+  <label>
+    Language:
+    <select id="languageSelect" onchange="setLanguage(this.value)">
+      <option value="en">English</option>
+      <option value="ro">Română</option>
+    </select>
+  </label>
+</div>
+  <header class="app-header">
+    <div>
+      <h1 data-i18n="app.title">Library Management System</h1>
+      <p data-i18n="app.subtitle">Frontend microservice for all backend functions</p>
+    </div>
+    <div class="header-actions">
+      <label class="language-label">
+        <span data-i18n="language.label">Language</span>
+        <select id="languageSelect" onchange="setLanguage(this.value)">
+          <option value="en">English</option>
+          <option value="ro">Română</option>
+        </select>
+      </label>
+      <button onclick="refreshAll()" data-i18n="actions.refreshAll">Refresh All</button>
+      <button class="secondary" onclick="clearOutput()" data-i18n="actions.clearOutput">Clear Output</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="alert" class="alert hidden" role="alert"></div>
+
+    <section class="status-grid">
+      <button onclick="loadBooks()" data-i18n="actions.loadBooks">Load Books</button>
+      <button onclick="loadMembers()" data-i18n="actions.loadMembers">Load Members</button>
+      <button onclick="loadLoans()" data-i18n="actions.loadLoans">Load Loans</button>
+      <button onclick="loadUsers()" data-i18n="actions.loadUsers">Load Users</button>
+    </section>
+
+    <section class="panel">
+      <h2 data-i18n="books.title">Books</h2>
+      <div class="grid two">
+        <form id="bookForm" onsubmit="createBook(event)">
+          <h3 data-i18n="books.create">Create Book</h3>
+          <input name="title" data-i18n-placeholder="fields.title" placeholder="Title" required />
+          <input name="author" data-i18n-placeholder="fields.author" placeholder="Author" required />
+          <input name="isbn" data-i18n-placeholder="fields.isbn" placeholder="ISBN" required />
+          <input name="genre" data-i18n-placeholder="fields.genre" placeholder="Genre" required />
+          <label><span data-i18n="fields.publishedDate">Published date</span><input name="publishedDate" type="date" /></label>
+          <input name="availableCopies" type="number" min="0" data-i18n-placeholder="fields.availableCopies" placeholder="Available copies" required />
+          <input name="totalCopies" type="number" min="0" data-i18n-placeholder="fields.totalCopies" placeholder="Total copies" required />
+          <button type="submit" data-i18n="books.create">Create Book</button>
+        </form>
+
+        <form id="bookUpdateForm" onsubmit="updateBook(event)">
+          <h3 data-i18n="books.update">Update Book</h3>
+          <input name="id" type="number" min="1" data-i18n-placeholder="fields.bookId" placeholder="Book ID" required />
+          <input name="title" data-i18n-placeholder="fields.title" placeholder="Title" required />
+          <input name="author" data-i18n-placeholder="fields.author" placeholder="Author" required />
+          <input name="isbn" data-i18n-placeholder="fields.isbn" placeholder="ISBN" required />
+          <input name="genre" data-i18n-placeholder="fields.genre" placeholder="Genre" required />
+          <label><span data-i18n="fields.publishedDate">Published date</span><input name="publishedDate" type="date" /></label>
+          <input name="availableCopies" type="number" min="0" data-i18n-placeholder="fields.availableCopies" placeholder="Available copies" required />
+          <input name="totalCopies" type="number" min="0" data-i18n-placeholder="fields.totalCopies" placeholder="Total copies" required />
+          <button type="submit" data-i18n="books.update">Update Book</button>
+        </form>
+      </div>
+      <div class="inline-actions">
+        <input id="bookId" type="number" min="1" data-i18n-placeholder="fields.bookId" placeholder="Book ID" />
+        <button onclick="getBookById()" data-i18n="actions.getById">Get by ID</button>
+        <button class="danger" onclick="deleteBook()" data-i18n="actions.delete">Delete</button>
+        <input id="bookSearch" data-i18n-placeholder="fields.searchKeyword" placeholder="Search keyword" />
+        <button onclick="searchBooks()" data-i18n="actions.search">Search</button>
+        <button onclick="loadAvailableBooks()" data-i18n="books.available">Available Books</button>
+      </div>
+      <div id="booksTable" class="table-wrap"></div>
+    </section>
+
+    <section class="panel">
+      <h2 data-i18n="members.title">Members</h2>
+      <div class="grid two">
+        <form id="memberForm" onsubmit="createMember(event)">
+          <h3 data-i18n="members.create">Create Member</h3>
+          <input name="fullName" data-i18n-placeholder="fields.fullName" placeholder="Full name" required />
+          <input name="email" type="email" data-i18n-placeholder="fields.email" placeholder="Email" required />
+          <input name="phone" data-i18n-placeholder="fields.phone" placeholder="Phone" required />
+          <label><span data-i18n="fields.registrationDate">Registration date</span><input name="registrationDate" type="date" /></label>
+          <button type="submit" data-i18n="members.create">Create Member</button>
+        </form>
+        <form id="memberUpdateForm" onsubmit="updateMember(event)">
+          <h3 data-i18n="members.update">Update Member</h3>
+          <input name="id" type="number" min="1" data-i18n-placeholder="fields.memberId" placeholder="Member ID" required />
+          <input name="fullName" data-i18n-placeholder="fields.fullName" placeholder="Full name" required />
+          <input name="email" type="email" data-i18n-placeholder="fields.email" placeholder="Email" required />
+          <input name="phone" data-i18n-placeholder="fields.phone" placeholder="Phone" required />
+          <label><span data-i18n="fields.registrationDate">Registration date</span><input name="registrationDate" type="date" /></label>
+          <button type="submit" data-i18n="members.update">Update Member</button>
+        </form>
+      </div>
+      <div class="inline-actions">
+        <input id="memberId" type="number" min="1" data-i18n-placeholder="fields.memberId" placeholder="Member ID" />
+        <button onclick="getMemberById()" data-i18n="actions.getById">Get by ID</button>
+        <button class="danger" onclick="deleteMember()" data-i18n="actions.delete">Delete</button>
+        <input id="memberSearch" data-i18n-placeholder="fields.searchName" placeholder="Search name" />
+        <button onclick="searchMembers()" data-i18n="actions.search">Search</button>
+      </div>
+      <div id="membersTable" class="table-wrap"></div>
+    </section>
+
+    <section class="panel">
+      <h2 data-i18n="loans.title">Loans</h2>
+      <form id="loanForm" class="form-row" onsubmit="issueLoan(event)">
+        <input name="bookId" type="number" min="1" data-i18n-placeholder="fields.bookId" placeholder="Book ID" required />
+        <input name="memberId" type="number" min="1" data-i18n-placeholder="fields.memberId" placeholder="Member ID" required />
+        <label><span data-i18n="fields.dueDate">Due date</span><input name="dueDate" type="date" required /></label>
+        <button type="submit" data-i18n="loans.issue">Issue Loan</button>
+      </form>
+      <div class="inline-actions">
+        <input id="loanId" type="number" min="1" data-i18n-placeholder="fields.loanId" placeholder="Loan ID" />
+        <button onclick="returnLoan()" data-i18n="loans.return">Return Loan</button>
+        <button onclick="loadLoans()" data-i18n="loans.all">All Loans</button>
+        <button onclick="loadActiveLoans()" data-i18n="loans.active">Active Loans</button>
+        <button onclick="loadOverdueLoans()" data-i18n="loans.overdue">Overdue Loans</button>
+      </div>
+      <div id="loansTable" class="table-wrap"></div>
+    </section>
+
+    <section class="panel">
+      <h2 data-i18n="users.title">Users and Authentication</h2>
+      <div class="grid three">
+        <form id="loginForm" onsubmit="login(event)">
+          <h3 data-i18n="users.login">Login</h3>
+          <input name="username" data-i18n-placeholder="fields.username" placeholder="Username" required />
+          <input name="password" type="password" data-i18n-placeholder="fields.password" placeholder="Password" required />
+          <button type="submit" data-i18n="users.login">Login</button>
+        </form>
+        <form id="registerForm" onsubmit="registerUser(event)">
+          <h3 data-i18n="users.register">Register User</h3>
+          <input name="username" data-i18n-placeholder="fields.username" placeholder="Username" required />
+          <input name="password" type="password" data-i18n-placeholder="fields.password" placeholder="Password" required />
+          <select name="role" required>
+            <option value="ADMINISTRATOR">ADMINISTRATOR</option>
+            <option value="LIBRARIAN">LIBRARIAN</option>
+            <option value="VISITOR">VISITOR</option>
+          </select>
+          <button type="submit" data-i18n="users.register">Register</button>
+        </form>
+        <form id="passwordForm" onsubmit="changePassword(event)">
+          <h3 data-i18n="users.changePassword">Change Password</h3>
+          <input name="id" type="number" min="1" data-i18n-placeholder="fields.userId" placeholder="User ID" required />
+          <input name="newPassword" type="password" data-i18n-placeholder="fields.newPassword" placeholder="New password" required />
+          <button type="submit" data-i18n="users.changePassword">Change Password</button>
+        </form>
+      </div>
+      <div class="inline-actions">
+        <input id="userId" type="number" min="1" data-i18n-placeholder="fields.userId" placeholder="User ID" />
+        <button class="danger" onclick="deleteUser()" data-i18n="users.delete">Delete User</button>
+        <button onclick="loadUsers()" data-i18n="actions.loadUsers">Load Users</button>
+      </div>
+      <div id="usersTable" class="table-wrap"></div>
+    </section>
+
+    <section class="panel">
+      <h2 data-i18n="notifications.title">Notifications</h2>
+      <form id="emailForm" class="grid three" onsubmit="sendEmail(event)">
+        <input name="to" type="email" data-i18n-placeholder="fields.toEmail" placeholder="To email" required />
+        <input name="subject" data-i18n-placeholder="fields.subject" placeholder="Subject" required />
+        <textarea name="body" data-i18n-placeholder="fields.body" placeholder="Body" required></textarea>
+        <button type="submit" data-i18n="notifications.send">Send Email</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2 data-i18n="exports.title">Exports</h2>
+      <div class="inline-actions">
+        <select id="exportResource">
+          <option value="books">books</option>
+          <option value="members">members</option>
+          <option value="loans">loans</option>
+        </select>
+        <select id="exportFormat">
+          <option value="json">json</option>
+          <option value="xml">xml</option>
+          <option value="csv">csv</option>
+        </select>
+        <button onclick="downloadExport()" data-i18n="exports.download">Download Export</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 data-i18n="output.title">Output</h2>
+      <pre id="output"></pre>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

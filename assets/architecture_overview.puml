@@ -1,0 +1,47 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam wrapWidth 160
+skinparam defaultTextAlignment center
+actor User as user
+node "Docker Host / Linux Machine" {
+  component "frontend-service\nSpring Boot static UI\nHost: localhost:3000" as frontend
+  component "api-gateway\nSpring Cloud Gateway\nHost: localhost:8080" as gateway
+  component "service-registry\nNetflix Eureka\nHost: localhost:8761" as eureka
+  queue "rabbitmq\nAMQP: 5672\nUI host: 15673" as rabbit
+  component "book-service\nBooks CRUD\n8081" as book
+  component "loan-service\nLoan/return books\n8082" as loan
+  component "member-service\nMembers CRUD\n8083" as member
+  component "user-service\nUsers/Auth\n8084" as users
+  component "notification-service\nNotifications\n8085" as notif
+  component "export-service\nJSON/XML/CSV exports\n8086" as export
+  database "mysql-book\nlibrary_book_db" as bookdb
+  database "mysql-loan\nlibrary_loan_db" as loandb
+  database "mysql-member\nlibrary_member_db" as memberdb
+  database "mysql-user\nlibrary_user_db" as userdb
+}
+user --> frontend : Browser UI
+frontend --> gateway : /api/** proxy
+gateway --> book : /api/books/**
+gateway --> loan : /api/loans/**
+gateway --> member : /api/members/**
+gateway --> users : /api/users/**, /api/auth/**
+gateway --> notif : /api/notifications/**
+gateway --> export : /api/exports/**
+book --> bookdb
+loan --> loandb
+member --> memberdb
+users --> userdb
+book ..> rabbit : publish events
+loan ..> rabbit : publish events
+member ..> rabbit : publish events
+notif ..> rabbit : consume events
+book ..> eureka : register
+loan ..> eureka : register
+member ..> eureka : register
+users ..> eureka : register
+notif ..> eureka : register
+export ..> eureka : register
+gateway ..> eureka : discover services
+frontend ..> eureka : register
+@enduml

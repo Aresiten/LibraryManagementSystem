@@ -1,0 +1,15 @@
+@startuml
+skinparam shadowing false
+autonumber
+actor User
+participant "Language selector" as Selector
+participant "app.js" as JS
+collections "translations\n(en, ro)" as Dict
+participant "DOM elements\ndata-i18n" as DOM
+User -> Selector : Select English / Română
+Selector -> JS : setLanguage(lang)
+JS -> Dict : Load selected labels
+JS -> DOM : Replace visible text
+JS -> JS : Store preference in localStorage
+DOM --> User : UI updates without restart
+@enduml

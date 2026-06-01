@@ -1,0 +1,27 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam shadowing false
+component "service-registry\nEureka Server" as Eureka
+component "api-gateway" as Gateway
+component "book-service" as Book
+component "loan-service" as Loan
+component "member-service" as Member
+component "user-service" as User
+component "notification-service" as Notification
+component "export-service" as Export
+component "frontend-service" as Frontend
+Book --> Eureka : register/heartbeat
+Loan --> Eureka : register/heartbeat
+Member --> Eureka : register/heartbeat
+User --> Eureka : register/heartbeat
+Notification --> Eureka : register/heartbeat
+Export --> Eureka : register/heartbeat
+Frontend --> Eureka : register/heartbeat
+Gateway --> Eureka : fetch registry / service lookup
+Gateway --> Book : route lb://book-service
+Gateway --> Loan : route lb://loan-service
+Gateway --> Member : route lb://member-service
+Gateway --> User : route lb://user-service
+Gateway --> Notification : route lb://notification-service
+Gateway --> Export : route lb://export-service
+@enduml

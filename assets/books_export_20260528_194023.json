@@ -1,0 +1,82 @@
+[ {
+  "id" : 1,
+  "title" : "A Tale of Two Cities",
+  "author" : "Charles Dickens",
+  "isbn" : "9780582030473",
+  "genre" : "Historical fiction",
+  "publishedDate" : "1859-01-01",
+  "availableCopies" : 5,
+  "totalCopies" : 5
+}, {
+  "id" : 13,
+  "title" : "aaa",
+  "author" : "aaa",
+  "isbn" : "111",
+  "genre" : "aaa",
+  "publishedDate" : "2002-02-02",
+  "availableCopies" : 1,
+  "totalCopies" : 1
+}, {
+  "id" : 8,
+  "title" : "Alice's Adventures in Wonderland",
+  "author" : "Lewis Carroll",
+  "isbn" : "9780141321073",
+  "genre" : "Fantasy, children's fiction",
+  "publishedDate" : "1865-11-26",
+  "availableCopies" : 1,
+  "totalCopies" : 1
+}, {
+  "id" : 5,
+  "title" : "And Then There Were None",
+  "author" : "Agatha Christie",
+  "isbn" : "9780062073488",
+  "genre" : "Mystery",
+  "publishedDate" : "1939-11-06",
+  "availableCopies" : 23,
+  "totalCopies" : 23
+}, {
+  "id" : 6,
+  "title" : "Dream of the Red Chamber",
+  "author" : "Cao Xueqin",
+  "isbn" : "9780140442939",
+  "genre" : "Family saga",
+  "publishedDate" : "1791-01-01",
+  "availableCopies" : 3,
+  "totalCopies" : 3
+}, {
+  "id" : 4,
+  "title" : "Harry Potter and the Philosopher's Stone",
+  "author" : "J. K. Rowling",
+  "isbn" : "9780747532699",
+  "genre" : "Fantasy",
+  "publishedDate" : "1997-06-26",
+  "availableCopies" : 20,
+  "totalCopies" : 20
+}, {
+  "id" : 3,
+  "title" : "The Alchemist",
+  "author" : "Paulo Coelho",
+  "isbn" : "9780061122415",
+  "genre" : "Fantasy",
+  "publishedDate" : "1988-01-01",
+  "availableCopies" : 7,
+  "totalCopies" : 7
+}, {
+  "id" : 7,
+  "title" : "The Hobbit",
+  "author" : "J. R. R. Tolkien",
+  "isbn" : "9780261102217",
+  "genre" : "Fantasy, children's fiction",
+  "publishedDate" : "1937-09-21",
+  "availableCopies" : 13,
+  "totalCopies" : 13
+}, {
+  "id" : 2,
+  "title" : "The Little Prince",
+  "author" : "Antoine de Saint-Exupéry",
+  "isbn" : "9780156013987",
+  "genre" : "Fantasy",
+  "publishedDate" : "1943-04-06",
+  "availableCopies" : 10,
+  "totalCopies" : 10
+} ]

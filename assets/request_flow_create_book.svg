@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f3b52" /></marker></defs>
+<rect x="0" y="0" width="100%" height="100%" fill="#ffffff"/>
+<text x="600.0" y="34" font-family="Arial" font-size="24" font-weight="700" text-anchor="middle" fill="#172033">Create Book Request Flow</text>
+<line x1="180" y1="150" x2="220" y2="150" stroke="#2f3b52" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="200.0" y="144.0" font-family="Arial" font-size="12" text-anchor="middle" fill="#44516a">form</text>
+<line x1="380" y1="150" x2="420" y2="150" stroke="#2f3b52" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="400.0" y="144.0" font-family="Arial" font-size="12" text-anchor="middle" fill="#44516a">POST</text>
+<line x1="580" y1="150" x2="620" y2="150" stroke="#2f3b52" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="600.0" y="144.0" font-family="Arial" font-size="12" text-anchor="middle" fill="#44516a">proxy</text>
+<line x1="780" y1="150" x2="820" y2="150" stroke="#2f3b52" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="800.0" y="144.0" font-family="Arial" font-size="12" text-anchor="middle" fill="#44516a">route</text>
+<line x1="980" y1="150" x2="1020" y2="150" stroke="#2f3b52" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1000.0" y="144.0" font-family="Arial" font-size="12" text-anchor="middle" fill="#44516a">insert</text>
+<line x1="900" y1="180" x2="900" y2="290" stroke="#2f3b52" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="900.0" y="229.0" font-family="Arial" font-size="12" text-anchor="middle" fill="#44516a">event</text>
+<line x1="700" y1="180" x2="700" y2="290" stroke="#2f3b52" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="700.0" y="229.0" font-family="Arial" font-size="12" text-anchor="middle" fill="#44516a">lookup</text>
+<rect x="40" y="120" width="140" height="60" rx="14" fill="#e8fff2" stroke="#21935b" stroke-width="2"/>
+<text x="110.0" y="150.0" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#172033">User</text>
+<rect x="220" y="120" width="160" height="60" rx="14" fill="#eaf3ff" stroke="#3a7bd5" stroke-width="2"/>
+<text x="300.0" y="150.0" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#172033">Frontend UI</text>
+<rect x="420" y="120" width="160" height="60" rx="14" fill="#eaf3ff" stroke="#3a7bd5" stroke-width="2"/>
+<text x="500.0" y="150.0" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#172033">frontend-service</text>
+<rect x="620" y="120" width="160" height="60" rx="14" fill="#eaf3ff" stroke="#3a7bd5" stroke-width="2"/>
+<text x="700.0" y="150.0" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#172033">api-gateway</text>
+<rect x="820" y="120" width="160" height="60" rx="14" fill="#eaf3ff" stroke="#3a7bd5" stroke-width="2"/>
+<text x="900.0" y="150.0" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#172033">book-service</text>
+<rect x="1020" y="120" width="140" height="60" rx="14" fill="#fff4d6" stroke="#c48a00" stroke-width="2"/>
+<text x="1090.0" y="150.0" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#172033">mysql-book</text>
+<rect x="820" y="290" width="160" height="60" rx="14" fill="#f0e8ff" stroke="#7a52cc" stroke-width="2"/>
+<text x="900.0" y="320.0" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#172033">RabbitMQ</text>
+<rect x="620" y="290" width="160" height="60" rx="14" fill="#f6f7fb" stroke="#9aa4b5" stroke-width="2"/>
+<text x="700.0" y="320.0" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#172033">Eureka</text>
+</svg>
